@@ -12,7 +12,7 @@ import numpy as np
 from optparse import OptionParser
 
 import peanuts.files as f
-from peanuts.utils import print_banner, print_inputs
+from peanuts.utils import parse_args, print_banner, print_inputs
 from peanuts.settings import Settings
 from peanuts.pmns import PMNS
 from peanuts.solar import SolarModel, solar_flux_mass, Psolar
@@ -23,7 +23,7 @@ parser = OptionParser()
 parser.add_option("-v", "--verbose", help = "Print debug output", action='store_true', dest='verbose', default=False)
 parser.add_option("-s", "--solar", help ="Add custom solar model", action='store', dest="solar", default="")
 parser.add_option("-i", "--in_slha", help="SLHA input file", action='store', dest='in_slha', default="")
-(options, args) = parser.parse_args()
+(options, args) = parse_args(parser)
 if len(args) < 2 or (options.in_slha == "" and len(args) != 8):
   print('Wrong number of arguments \n\
         \n\

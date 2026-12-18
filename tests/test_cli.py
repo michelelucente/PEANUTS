@@ -52,3 +52,32 @@ def test_cli():
         elif cmd[-1] not in ("examples/SNO_test.yaml", "examples/exposure_test.yaml"):
             # the two examples with exposure_normalized: true fail with SciPy >= 1.14 in v1.5 as well
             assert code == 0 and numbers(out), (cmd, err)
+
+
+def test_negative_numbers_are_positional_arguments():
+    """
+    optparse reads a negative number (DeltamSq3l of inverted ordering) as a cluster of options;
+    peanuts.utils.parse_args keeps it among the positional arguments and leaves the options alone.
+    """
+    from optparse import OptionParser
+    from peanuts.utils import parse_args, get_comma_separated_floats
+
+    def parser():
+        p = OptionParser()
+        p.add_option("-v", "--verbose", action="store_true", dest="verbose", default=False)
+        p.add_option("-s", "--solar", action="store", dest="solar", default="")
+        p.add_option("-m", "--mass", type="string", action="callback", callback=get_comma_separated_floats, dest="mass")
+        return p
+
+    for number in ("-2.49e-3", "-0.00249", "-1", "-.5", "-2.5E-03", "-3e-3"):
+        options, args = parse_args(parser(), ["-v", "0.5", "pp", "7.42e-5", number, "-s", "model.dat"])
+        assert options.verbose and options.solar == "model.dat"
+        assert args == ["0.5", "pp", "7.42e-5", number] and float(args[-1]) == float(number)
+    options, args = parse_args(parser(), ["-m", "0.5,0.3,0.2", "10", "-2.49e-3"])
+    assert list(options.mass) == [0.5, 0.3, 0.2] and args == ["10", "-2.49e-3"]
+    # anything else that starts with a dash is still an option: unknown ones are rejected
+    try:
+        parse_args(parser(), ["10", "-x"])
+    except SystemExit:
+        return
+    raise AssertionError("an unknown option was accepted")

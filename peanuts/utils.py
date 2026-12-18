@@ -7,6 +7,8 @@ Created on Mar 30 2022
 """
 
 import os
+import re
+import sys
 import numpy as np
 
 def get_git_tag():
@@ -160,6 +162,26 @@ def print_inputs(settings):
     exit()
 
   print(inputs)
+
+
+_NEGATIVE_NUMBER = re.compile(r"-(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?")
+
+def parse_args(parser, argv=None):
+  """
+  parse_args(parser, argv) is parser.parse_args(argv) for the command-line programs, with negative
+  numbers accepted as positional arguments (e.g. DeltamSq3l = -2.49e-3 for inverted ordering).
+  optparse reads any argument that starts with a dash as a cluster of options and rejects it
+  ("no such option: -2"); here a negative number is shielded with a leading blank before the
+  parsing and restored afterwards. Every other argument that starts with a dash is still an option.
+  - parser: the OptionParser of the program
+  - argv: the list of arguments (def. sys.argv[1:])
+  """
+
+  argv = sys.argv[1:] if argv is None else list(argv)
+  shielded = [" " + a if _NEGATIVE_NUMBER.fullmatch(a) else a for a in argv]
+  options, args = parser.parse_args(shielded)
+
+  return options, [a.strip() for a in args]
 
 
 def get_comma_separated_floats(option, opt, value, parser):

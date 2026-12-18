@@ -12,7 +12,7 @@ import numpy as np
 from optparse import OptionParser
 
 import peanuts.files as f
-from peanuts.utils import get_comma_separated_floats, print_banner, print_inputs
+from peanuts.utils import get_comma_separated_floats, parse_args, print_banner, print_inputs
 from peanuts.settings import Settings
 from peanuts.pmns import PMNS
 from peanuts.solar import SolarModel, solar_flux_mass
@@ -29,7 +29,7 @@ parser.add_option("--analytical", help="Perform analytical evolution", action='s
 parser.add_option("--numerical", help="Perform numerical evolution", action='store_false', dest="analytical")
 parser.add_option("-f", "--flavour", help="Input neutrino state, in flavour basis", type='string', action='callback', callback=get_comma_separated_floats, dest="flavour")
 parser.add_option("-m", "--mass", help="Input neutrino state, in mass basis", type='string', action='callback', callback=get_comma_separated_floats, dest="mass")
-(options, args) = parser.parse_args()
+(options, args) = parse_args(parser)
 if len(args) < 3 or (options.in_slha == "" and len(args) != 9):
   print('Wrong number of arguments \n\
         \n\
